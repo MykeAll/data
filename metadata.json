@@ -1,0 +1,6 @@
+{
+  "name": "NaijaData Reseller",
+  "description": "An attractive, interactive, and outstanding landing page for a Nigerian data top-up platform featuring instant purchase with no login or registration required, live price lists for MTN, Airtel, Glo, & 9mobile, a profit calculator, and integrated contact channels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
