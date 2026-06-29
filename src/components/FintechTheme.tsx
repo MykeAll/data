@@ -14,16 +14,7 @@ interface ThemeProps {
 }
 
 export default function FintechTheme({ plans, onSelectPlan }: ThemeProps) {
-  const [selectedNetwork, setSelectedNetwork] = useState<'ALL' | 'MTN' | 'Airtel' | 'Glo' | '9mobile'>('ALL');
-  const [selectedType, setSelectedType] = useState<'ALL' | 'SME' | 'Gifting' | 'Corporate'>('ALL');
   const [activeFaq, setActiveFaq] = useState<string | null>(null);
-
-  // Filter plans
-  const filteredPlans = plans.filter(plan => {
-    const matchNet = selectedNetwork === 'ALL' || plan.network === selectedNetwork;
-    const matchType = selectedType === 'ALL' || plan.type === selectedType;
-    return matchNet && matchType;
-  });
 
   const formatNaira = (value: number) => {
     return new Intl.NumberFormat('en-NG', {
@@ -137,126 +128,81 @@ export default function FintechTheme({ plans, onSelectPlan }: ThemeProps) {
               Cheap Nigeria Data Reselling Tariff
             </h2>
             <p className="text-slate-500 text-sm max-w-lg mx-auto">
-              Select your network and click "Buy SME/CG Plan" to instantly send or resell cheap data.
+              All 4 network price lists are displayed at a glance below. Click to purchase any data plan instantly.
             </p>
           </div>
 
-          {/* Filters */}
-          <div className="flex flex-col gap-4 items-center justify-center border-b border-slate-100 pb-8">
-            {/* Network Pills */}
-            <div className="flex bg-slate-100 p-1.5 rounded-xl border border-slate-200/40 overflow-x-auto max-w-full scrollbar-none">
-              {(['ALL', 'MTN', 'Airtel', 'Glo', '9mobile'] as const).map(net => (
-                <button
-                  key={net}
-                  id={`pills-net-${net}`}
-                  onClick={() => setSelectedNetwork(net)}
-                  className={`text-xs font-semibold py-2 px-4 rounded-lg transition-all whitespace-nowrap ${
-                    selectedNetwork === net 
-                      ? 'bg-white text-slate-950 shadow-sm font-bold' 
-                      : 'text-slate-500 hover:text-slate-950'
-                  }`}
-                >
-                  {net === 'ALL' ? 'All Networks' : net}
-                </button>
-              ))}
-            </div>
-
-            {/* Type Pills */}
-            <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200/20">
-              {(['ALL', 'SME', 'Corporate', 'Gifting'] as const).map(t => (
-                <button
-                  key={t}
-                  id={`pills-type-${t}`}
-                  onClick={() => setSelectedType(t)}
-                  className={`text-[10px] font-bold py-1 px-3 rounded-md transition-all ${
-                    selectedType === t
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-500 hover:text-slate-950'
-                  }`}
-                >
-                  {t === 'ALL' ? 'All Types' : t === 'Corporate' ? 'Corp Gifting' : t}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Grid of Pricing Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredPlans.map((plan) => {
-              const netDetails = NETWORKS[plan.network];
+          {/* Grid of 4 Network Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {(['MTN', 'Airtel', 'Glo', '9mobile'] as const).map((net) => {
+              const details = NETWORKS[net];
+              const netPlans = plans.filter(p => p.network === net);
               return (
                 <div 
-                  key={plan.id}
-                  className="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col justify-between overflow-hidden relative group"
+                  key={net}
+                  className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden relative group min-h-[500px]"
                 >
-                  {/* Top stripe corresponding to brand */}
-                  <div className="h-1.5 w-full" style={{ backgroundColor: netDetails.color }} />
+                  {/* Brand Color Header Accents */}
+                  <div className="h-2 w-full" style={{ backgroundColor: details.color }} />
                   
-                  {plan.isPopular && (
-                    <span className="absolute top-4 right-4 bg-emerald-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                      Best Rate
-                    </span>
-                  )}
-
-                  <div className="p-5 space-y-4">
+                  <div className="p-6 space-y-6">
                     {/* Carrier Info */}
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs text-white uppercase shadow-inner" style={{ backgroundColor: netDetails.color }}>
-                        {netDetails.logo.substring(0, 2)}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-extrabold text-slate-800">{plan.network}</h4>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-md">
-                          {plan.type}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Size & Pricing */}
-                    <div>
-                      <span className="text-3xl font-black text-slate-950">{plan.size}</span>
-                      <div className="flex items-baseline gap-1.5 mt-1">
-                        <span className="text-lg font-extrabold text-slate-900">{formatNaira(plan.price)}</span>
-                        <span className="text-xs text-slate-400 line-through">{formatNaira(plan.originalPrice)}</span>
+                    <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs text-white uppercase shadow-inner" style={{ backgroundColor: details.color }}>
+                          {details.logo.substring(0, 2)}
+                        </div>
+                        <div>
+                          <h4 className="text-base font-extrabold text-slate-900">{net}</h4>
+                          <span className="text-[9px] text-slate-400 font-bold block uppercase">
+                            Check: {details.ussdCheck.split(' or ')[0]}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Meta information */}
-                    <div className="border-t border-slate-100 pt-3.5 space-y-1 text-xs text-slate-500">
-                      <div className="flex justify-between">
-                        <span>Validity</span>
-                        <span className="font-bold text-slate-700">{plan.validity}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Automation</span>
-                        <span className="text-emerald-600 font-bold flex items-center gap-0.5">
-                          <Zap className="w-3 h-3" /> Auto
-                        </span>
-                      </div>
+                    {/* Price list */}
+                    <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1 scrollbar-thin">
+                      {netPlans.map((plan) => (
+                        <div 
+                          key={plan.id}
+                          className="p-3 bg-slate-50 hover:bg-emerald-50/20 border border-slate-150 rounded-2xl flex justify-between items-center transition-all duration-200"
+                        >
+                          <div className="space-y-0.5">
+                            <div className="flex items-center gap-1">
+                              <span className="font-extrabold text-slate-950 text-sm">{plan.size}</span>
+                              <span className="text-[8px] font-bold bg-white text-slate-400 px-1 border border-slate-200 rounded uppercase">
+                                {plan.type === 'Corporate' ? 'CG' : plan.type}
+                              </span>
+                            </div>
+                            <span className="text-[9px] text-slate-400 font-semibold block">{plan.validity}</span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <div className="text-right">
+                              <span className="text-emerald-600 font-black text-sm block">{formatNaira(plan.price)}</span>
+                              <span className="text-[9px] text-slate-400 line-through block">{formatNaira(plan.originalPrice)}</span>
+                            </div>
+                            <button
+                              id={`buy-plan-${plan.id}`}
+                              onClick={() => onSelectPlan(plan)}
+                              className="p-1.5 bg-slate-950 hover:bg-emerald-600 text-white hover:scale-105 rounded-xl transition-all"
+                              title={`Buy ${plan.size}`}
+                            >
+                              <ArrowRight className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
-                  {/* Action button */}
-                  <div className="px-5 pb-5 pt-0">
-                    <button
-                      id={`buy-plan-${plan.id}`}
-                      onClick={() => onSelectPlan(plan)}
-                      className="w-full py-2 px-3 bg-slate-50 hover:bg-emerald-600 hover:text-white border border-slate-200 hover:border-emerald-600 rounded-xl text-xs font-bold text-slate-800 text-center transition-all duration-200"
-                    >
-                      Buy {plan.size} SME/CG
-                    </button>
+                  <div className="px-6 pb-4 pt-2 border-t border-slate-50 text-center text-[10px] text-slate-400 font-bold">
+                    🚀 Fully Automated VTU Delivery
                   </div>
                 </div>
               );
             })}
-
-            {filteredPlans.length === 0 && (
-              <div className="col-span-full py-16 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-center space-y-3">
-                <HelpCircle className="w-10 h-10 text-slate-300 mx-auto" />
-                <h4 className="text-slate-800 font-bold">No tariff cards found</h4>
-                <p className="text-slate-400 text-xs">Try selecting a different filter combination.</p>
-              </div>
-            )}
           </div>
         </div>
       </section>
